@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGIS Taman Nasional Way Kambas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6ec7 0%, #7bed9f 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff6ec7, #7bed9f);
+            border-radius: 10px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, #ff6ec7, #7bed9f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 110, 199, 0.1), rgba(123, 237, 159, 0.1));
+            border-radius: 15px;
+            border-left: 4px solid #ff6ec7;
+        }
+
+        .info-section h3 {
+            color: #ff6ec7;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-section p {
+            color: #444;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-section ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .info-section li {
+            color: #444;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-box .value {
+            font-size: 20px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6ec7, #7bed9f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-box .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        #map {
+            flex: 1;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .legend {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .legend h4 {
+            color: #ff6ec7;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .legend-text {
+            font-size: 13px;
+            color: #444;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(255, 110, 199, 0.95), rgba(123, 237, 159, 0.95));
+        }
+
+        .leaflet-popup-content {
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="header">
+                <h1>🐘 Taman Nasional Way Kambas</h1>
+                <p>Lampung Timur, Indonesia</p>
+            </div>
+
+            <div class="info-section">
+                <h3>📍 Informasi Umum</h3>
+                <p>Taman Nasional Way Kambas (TNWK) adalah kawasan pelestarian alam yang terletak di Kabupaten Lampung Timur, Provinsi Lampung. Taman nasional ini memiliki luas sekitar 125.621,3 hektar dan ditetapkan sebagai taman nasional pada tahun 1989.</p>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="value">125.621</div>
+                        <div class="label">Hektar</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="value">1989</div>
+                        <div class="label">Tahun Berdiri</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>🌿 Flora & Fauna</h3>
+                <p><strong>Fauna Unggulan:</strong></p>
+                <ul>
+                    <li>🐘 Gajah Sumatera (Elephas maximus sumatranus)</li>
+                    <li>🦏 Badak Sumatera (Dicerorhinus sumatrensis)</li>
+                    <li>🐅 Harimau Sumatera (Panthera tigris sumatrae)</li>
+                    <li>🦅 Burung Rangkong</li>
+                    <li>🐊 Buaya Muara</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>Flora:</strong> Terdapat lebih dari 50 jenis tumbuhan dari 36 famili, termasuk pohon balam, punai, dan rengas.</p>
+            </div>
+
+            <div class="info-section">
+                <h3>🎯 Fasilitas & Aktivitas</h3>
+                <ul>
+                    <li>Pusat Konservasi Gajah (PKG)</li>
+                    <li>Pusat Latihan Gajah (PLG)</li>
+                    <li>Sanctuary Badak Sumatera</li>
+                    <li>Pengamatan Satwa Liar</li>
+                    <li>Tracking & Bird Watching</li>
+                    <li>Wisata Edukasi Konservasi</li>
+                </ul>
+            </div>
+
+            <div class="legend">
+                <h4>Legenda Peta</h4>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ff6ec7;"></div>
+                    <span class="legend-text">Area Taman Nasional</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #7bed9f;"></div>
+                    <span class="legend-text">Zona Konservasi</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffd93d;"></div>
+                    <span class="legend-text">Lokasi Penting</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
+    <script>
+        // Koordinat pusat Way Kambas
+        const waykambasCenter = [-4.9372, 105.7794];
+
+        // Inisialisasi peta
+        const map = L.map('map').setView(waykambasCenter, 11);
+
+        // Tile layer dengan filter warna
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18,
+        }).addTo(map);
+
+        // Koordinat polygon area Way Kambas (perkiraan)
+        const waykambasArea = [
+            [-4.85, 105.65],
+            [-4.85, 105.90],
+            [-5.05, 105.90],
+            [-5.05, 105.65],
+            [-4.85, 105.65]
+        ];
+
+        // Polygon area taman nasional
+        const polygon = L.polygon(waykambasArea, {
+            color: '#ff6ec7',
+            fillColor: '#ff6ec7',
+            fillOpacity: 0.3,
+            weight: 3
+        }).addTo(map);
+
+        polygon.bindPopup('<b>Taman Nasional Way Kambas</b><br>Luas: 125.621,3 Ha');
+
+        // Marker lokasi penting
+        const locations = [
+            {
+                coords: [-4.9372, 105.7794],
+                name: 'Pusat Konservasi Gajah',
+                desc: 'Tempat pelatihan dan konservasi gajah Sumatera',
+                color: '#ffd93d'
+            },
+            {
+                coords: [-4.95, 105.82],
+                name: 'Sanctuary Badak Sumatera',
+                desc: 'Area perlindungan badak Sumatera',
+                color: '#7bed9f'
+            },
+            {
+                coords: [-4.92, 105.74],
+                name: 'Pos Pengamatan Satwa',
+                desc: 'Lokasi pengamatan fauna liar',
+                color: '#ffd93d'
+            },
+            {
+                coords: [-4.98, 105.78],
+                name: 'Jalur Tracking',
+                desc: 'Area wisata tracking dan bird watching',
+                color: '#7bed9f'
+            }
+        ];
+
+        // Custom icon dengan warna gradasi
+        locations.forEach(loc => {
+            const customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background: ${loc.color}; width: 25px; height: 25px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"></div>`,
+                iconSize: [25, 25],
+                iconAnchor: [12, 12]
+            });
+
+            L.marker(loc.coords, { icon: customIcon })
+                .addTo(map)
+                .bindPopup(`<b>${loc.name}</b><br>${loc.desc}`);
+        });
+
+        // Circle untuk zona konservasi
+        L.circle([-4.96, 105.76], {
+            color: '#7bed9f',
+            fillColor: '#7bed9f',
+            fillOpacity: 0.2,
+            radius: 5000
+        }).addTo(map).bindPopup('<b>Zona Konservasi Utama</b>');
+
+        // Fit bounds ke area Way Kambas
+        map.fitBounds(polygon.getBounds());
+    </script>
+</body>
+</html>
